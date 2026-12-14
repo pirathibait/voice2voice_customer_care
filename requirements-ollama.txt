@@ -1,0 +1,20 @@
+# ── Ollama local engine dependencies ─────────────────────────────────────────
+# Install these IN ADDITION to requirements.txt when using S2S_PROVIDER=ollama
+
+# STT — faster-whisper (CPU-friendly, runs on any machine)
+faster-whisper>=1.0.3
+
+# TTS option 1: pyttsx3 — zero extra deps, uses OS voice engine
+# Windows: uses SAPI (David/Zira voices built-in)
+# macOS:   uses AVSynth
+# Linux:   uses espeak (apt install espeak)
+pyttsx3>=2.90
+
+# TTS option 2: edge-tts — free Microsoft Edge voices, needs internet
+# Provides high-quality Indian English voices (Neerja, Prabhat, etc.)
+# pip install edge-tts
+
+# TTS option 3: kokoro-onnx — fully local, high quality, CPU-friendly ~80 MB
+# pip install kokoro-onnx
+
+# httpx already in requirements.txt (used for Ollama API calls)

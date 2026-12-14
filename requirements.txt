@@ -1,0 +1,30 @@
+# ── Web framework & server ────────────────────────────────────────────────────
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+websockets>=12.0
+python-multipart>=0.0.9
+
+# ── Settings & validation ─────────────────────────────────────────────────────
+pydantic>=2.7.0
+pydantic-settings>=2.3.0
+
+# ── Async HTTP (for real OMS/CRM adapters in production) ─────────────────────
+httpx>=0.27.0
+
+# ── OpenTelemetry (optional — remove if not using OTLP export) ───────────────
+# opentelemetry-api>=1.24.0
+# opentelemetry-sdk>=1.24.0
+# opentelemetry-exporter-otlp>=1.24.0
+
+# ── Redis (optional — remove for in-memory POC mode) ─────────────────────────
+# redis[hiredis]>=5.0.4
+
+# ── Google Generative AI SDK (Gemini Live) ────────────────────────────────────
+# google-generativeai>=0.7.0
+
+# ── OpenAI SDK (used in judge.py for groundedness eval) ──────────────────────
+openai>=1.30.0
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+pytest>=8.2.0
+pytest-asyncio>=0.23.6

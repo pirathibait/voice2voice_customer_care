@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEasy Voice Care</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f0f1a;
+      color: #e8e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+    header .logo { font-size: 1.8rem; }
+    header h1 { font-size: 1.4rem; font-weight: 600; color: #c9b8ff; }
+
+    /* ── Call button ─────────────────────────────── */
+    #call-btn {
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 3rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+    #call-btn.idle    { background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
+    #call-btn.active  { background: #ef4444; animation: pulse 1.5s infinite; }
+    #call-btn.loading { background: #6366f1; cursor: not-allowed; }
+
+    @keyframes pulse {
+      0%   { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+      70%  { box-shadow: 0 0 0 20px rgba(239,68,68,0); }
+      100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+    }
+
+    /* ── Status bar ──────────────────────────────── */
+    #status {
+      margin: 1.5rem 0 1rem;
+      font-size: 0.9rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+    #status .badge {
+      display: inline-block;
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+    .badge-idle    { background: #1e3a2f; color: #4ade80; }
+    .badge-active  { background: #3b1f1f; color: #f87171; }
+    .badge-tool    { background: #1e2a4a; color: #93c5fd; }
+    .badge-barge   { background: #3b2a0a; color: #fbbf24; }
+
+    /* ── Transcript panel ────────────────────────── */
+    #transcript-panel {
+      width: 100%;
+      max-width: 680px;
+      background: #161628;
+      border: 1px solid #2d2d4e;
+      border-radius: 1rem;
+      padding: 1.25rem;
+      height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+    .turn.user   .bubble { background: #1d2a4a; align-self: flex-end; }
+    .turn.agent  .bubble { background: #261d40; align-self: flex-start; }
+    .turn .label { font-size: 0.65rem; color: #64748b; padding: 0 0.3rem; }
+    .turn.user .label { text-align: right; }
+
+    .bubble {
+      display: inline-block;
+      max-width: 85%;
+      padding: 0.55rem 0.9rem;
+      border-radius: 1rem;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+    .bubble.partial { opacity: 0.65; font-style: italic; }
+
+    /* ── Metrics strip ───────────────────────────── */
+    #metrics {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+    .metric-card {
+      flex: 1;
+      min-width: 110px;
+      background: #161628;
+      border: 1px solid #2d2d4e;
+      border-radius: 0.6rem;
+      padding: 0.6rem 0.8rem;
+      text-align: center;
+    }
+    .metric-card .value { font-size: 1.1rem; font-weight: 700; color: #c9b8ff; }
+    .metric-card .label { font-size: 0.65rem; color: #64748b; margin-top: 0.1rem; }
+
+    /* ── Tool inspector ──────────────────────────── */
+    #tool-log {
+      width: 100%;
+      max-width: 680px;
+      margin-top: 0.75rem;
+      font-size: 0.75rem;
+      color: #64748b;
+      max-height: 100px;
+      overflow-y: auto;
+      border-top: 1px solid #2d2d4e;
+      padding-top: 0.5rem;
+    }
+    .tool-entry { padding: 0.1rem 0; }
+    .tool-entry.ok   { color: #4ade80; }
+    .tool-entry.err  { color: #f87171; }
+    .tool-entry.info { color: #93c5fd; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="logo">🛍️</span>
+  <h1>ShopEasy Voice Customer Care</h1>
+</header>
+
+<button id="call-btn" class="idle" title="Start / End call">📞</button>
+
+<div id="status">
+  Press the button to start a call
+  <span class="badge badge-idle" id="state-badge">IDLE</span>
+</div>
+
+<div id="transcript-panel"></div>
+
+<div id="metrics">
+  <div class="metric-card"><div class="value" id="m-latency">—</div><div class="label">Last Latency (ms)</div></div>
+  <div class="metric-card"><div class="value" id="m-turns">0</div><div class="label">Turns</div></div>
+  <div class="metric-card"><div class="value" id="m-tools">0</div><div class="label">Tool Calls</div></div>
+  <div class="metric-card"><div class="value" id="m-cost">$0.00</div><div class="label">Est. Cost</div></div>
+</div>
+
+<div id="tool-log"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

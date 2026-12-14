@@ -1,0 +1,72 @@
+version: "3.9"
+
+# ── S2S Customer Care — local dev stack ──────────────────────────────────────
+#
+# Mode A (default — no GPU, cloud S2S):
+#   docker compose up
+#
+# Mode C (fully offline mock):
+#   S2S_PROVIDER=mock docker compose up
+#
+# Mode B (local GPU — uncomment the gpu profile below):
+#   docker compose --profile gpu up
+
+services:
+
+  # ── Backend API + Voice Gateway ──────────────────────────────────────────
+  backend:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    image: s2s-customer-care:latest
+    container_name: s2s-backend
+    env_file:
+      - ../.env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../logs:/app/logs
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ── Redis (active call session state) ────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: s2s-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Nginx reverse proxy + TLS termination (optional for HTTPS dev) ───────
+  # Uncomment to enable HTTPS with a self-signed cert (required for browser mic access)
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: s2s-nginx
+  #   ports:
+  #     - "443:443"
+  #     - "80:80"
+  #   volumes:
+  #     - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+  #     - ./certs:/etc/nginx/certs:ro
+  #   depends_on:
+  #     - backend
+  #   restart: unless-stopped
+
+volumes:
+  redis_data:
